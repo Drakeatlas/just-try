@@ -1,0 +1,232 @@
+#include<stdio.h>
+#include<conio.h>
+#include<string.h>
+
+#define MAX 15
+#define LEN 30
+
+typedef struct {
+    char name[LEN];
+    float grade;
+} Student;
+
+// functions
+void Welcome();
+int Login(char username[]);
+void MainMenu(char username[]);
+void StudentMenu();
+
+void ShowStudents(Student s[], int size);
+void AddStudent(Student s[], int *size);
+void RemoveStudent(Student s[], int *size);
+
+int main() {
+
+    Student students[MAX] = {
+        {"John Cruz", 91.5},
+        {"Maria Santos", 88.0},
+        {"Kyle Reyes", 95.2}
+    };
+
+    int size = 3;
+
+    char username[LEN];
+
+    Welcome();
+
+    if(Login(username)) {
+        clrscr();
+
+        int choice;
+
+        do {
+            MainMenu(username);
+
+            printf("Select: ");
+            scanf("%d", &choice);
+
+            switch(choice) {
+
+                case 1: {
+
+                    int ch;
+
+                    do {
+                        clrscr();
+                        StudentMenu();
+
+                        printf("Choice: ");
+                        scanf("%d", &ch);
+
+                        switch(ch) {
+
+                            case 1:
+                                clrscr();
+                                ShowStudents(students, size);
+                                getch();
+                                break;
+
+                            case 2:
+                                clrscr();
+                                AddStudent(students, &size);
+                                getch();
+                                break;
+
+                            case 3:
+                                clrscr();
+                                RemoveStudent(students, &size);
+                                getch();
+                                break;
+
+                            case 4:
+                                break;
+
+                            default:
+                                printf("Invalid input!\n");
+                                getch();
+                        }
+
+                    } while(ch != 4);
+
+                    break;
+                }
+
+                case 2:
+                    printf("Exiting...\n");
+                    break;
+
+                default:
+                    printf("Invalid input!\n");
+                    getch();
+            }
+
+            clrscr();
+
+        } while(choice != 2);
+    }
+
+    return 0;
+}
+
+void Welcome() {
+
+    printf("=====================================\n");
+    printf("     STUDENT MANAGEMENT SYSTEM\n");
+    printf("=====================================\n");
+
+}
+
+int Login(char username[]) {
+
+    char user[LEN];
+    char pass[LEN];
+
+    // existing admin
+    char adminUser[] = "admin";
+    char adminPass[] = "2026";
+
+    while(1) {
+
+        printf("\nUsername: ");
+        scanf(" %[^\n]", user);
+
+        printf("Password: ");
+        scanf(" %[^\n]", pass);
+
+        if(strcmp(user, adminUser) == 0 &&
+           strcmp(pass, adminPass) == 0) {
+
+            strcpy(username, user);
+
+            printf("\nLogin successful!\n");
+            getch();
+
+            return 1;
+        }
+        else {
+            printf("\nIncorrect username/password!\n");
+        }
+    }
+}
+
+void MainMenu(char username[]) {
+
+    printf("Hello %s!\n", username);
+
+    printf("\n===== MAIN MENU =====\n");
+    printf("1. Student Information\n");
+    printf("2. Exit\n");
+    printf("=====================\n");
+
+}
+
+void StudentMenu() {
+
+    printf("===== STUDENT MENU =====\n");
+    printf("1. Show Students\n");
+    printf("2. Add Student\n");
+    printf("3. Remove Student\n");
+    printf("4. Exit\n");
+    printf("========================\n");
+
+}
+
+void ShowStudents(Student s[], int size) {
+
+    printf("====================================\n");
+    printf("ID\tNAME\t\tGRADE\n");
+    printf("====================================\n");
+
+    for(int i = 0; i < size; i++) {
+
+        printf("%d\t%-15s\t%.2f\n",
+               i + 1,
+               s[i].name,
+               s[i].grade);
+    }
+
+    printf("====================================\n");
+}
+
+void AddStudent(Student s[], int *size) {
+
+    if(*size >= MAX) {
+        printf("List is full!\n");
+        return;
+    }
+
+    printf("Enter student name: ");
+    scanf(" %[^\n]", s[*size].name);
+
+    printf("Enter grade: ");
+    scanf("%f", &s[*size].grade);
+
+    (*size)++;
+
+    printf("\nStudent added successfully!\n");
+}
+
+void RemoveStudent(Student s[], int *size) {
+
+    int id;
+
+    ShowStudents(s, *size);
+
+    printf("\nEnter student ID to remove: ");
+    scanf("%d", &id);
+
+    id--;
+
+    if(id < 0 || id >= *size) {
+        printf("Invalid ID!\n");
+        return;
+    }
+
+    for(int i = id; i < *size - 1; i++) {
+        s[i] = s[i + 1];
+    }
+
+    (*size)--;
+
+    printf("\nStudent removed successfully!\n");
+}
